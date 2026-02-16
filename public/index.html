@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ Generator - AI-Powered FAQ Creation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        input[type="file"]:hover {
+            border-color: #667eea;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #result {
+            display: none;
+            margin-top: 30px;
+        }
+
+        #result.active {
+            display: block;
+        }
+
+        #result h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        #faqOutput {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 15px;
+            border-radius: 6px;
+            color: #c33;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI FAQ Generator</h1>
+            <p class="subtitle">Generate FAQs from URLs, Excel files, or images using GitHub Copilot SDK</p>
+        </header>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" data-tab="url">From URL</button>
+                <button class="tab" data-tab="excel">From Excel</button>
+                <button class="tab" data-tab="image">From Image</button>
+            </div>
+
+            <div class="tab-content active" id="url-content">
+                <div class="info-box">
+                    Enter any webpage URL to automatically generate a comprehensive FAQ based on its content.
+                </div>
+                <form id="urlForm">
+                    <div class="form-group">
+                        <label for="urlInput">Webpage URL</label>
+                        <input type="url" id="urlInput" name="url" placeholder="https://example.com" required>
+                    </div>
+                    <button type="submit">Generate FAQ from URL</button>
+                </form>
+            </div>
+
+            <div class="tab-content" id="excel-content">
+                <div class="info-box">
+                    Upload an Excel file containing FAQ data to format and enhance it, or upload any spreadsheet to generate relevant FAQs.
+                </div>
+                <form id="excelForm">
+                    <div class="form-group">
+                        <label for="excelInput">Excel File (.xlsx, .xls)</label>
+                        <input type="file" id="excelInput" name="file" accept=".xlsx,.xls" required>
+                    </div>
+                    <button type="submit">Generate FAQ from Excel</button>
+                </form>
+            </div>
+
+            <div class="tab-content" id="image-content">
+                <div class="info-box">
+                    Upload an image (screenshot, diagram, document photo) and AI will analyze it to generate relevant FAQs.
+                </div>
+                <form id="imageForm">
+                    <div class="form-group">
+                        <label for="imageInput">Image File (.jpg, .png, .gif, .bmp)</label>
+                        <input type="file" id="imageInput" name="file" accept=".jpg,.jpeg,.png,.gif,.bmp" required>
+                    </div>
+                    <button type="submit">Generate FAQ from Image</button>
+                </form>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating FAQ with AI... This may take a moment.</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div id="result">
+                <h2>Generated FAQ</h2>
+                <div id="faqOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const urlForm = document.getElementById('urlForm');
+        const excelForm = document.getElementById('excelForm');
+        const imageForm = document.getElementById('imageForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const faqOutput = document.getElementById('faqOutput');
+        const errorDiv = document.getElementById('error');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                tab.classList.add('active');
+                const contentId = tab.dataset.tab + '-content';
+                document.getElementById(contentId).classList.add('active');
+                
+                result.classList.remove('active');
+                errorDiv.classList.remove('active');
+            });
+        });
+
+        function showLoading() {
+            loading.classList.add('active');
+            result.classList.remove('active');
+            errorDiv.classList.remove('active');
+        }
+
+        function hideLoading() {
+            loading.classList.remove('active');
+        }
+
+        function showResult(faq) {
+            faqOutput.textContent = faq;
+            result.classList.add('active');
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+
+        urlForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            try {
+                const response = await fetch('/api/generate-from-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: document.getElementById('urlInput').value })
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (response.ok) {
+                    showResult(data.faq);
+                } else {
+                    showError(data.error || 'Failed to generate FAQ');
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Network error: ' + error.message);
+            }
+        });
+
+        excelForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('file', document.getElementById('excelInput').files[0]);
+
+            try {
+                const response = await fetch('/api/generate-from-excel', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (response.ok) {
+                    showResult(data.faq);
+                } else {
+                    showError(data.error || 'Failed to generate FAQ');
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Network error: ' + error.message);
+            }
+        });
+
+        imageForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('file', document.getElementById('imageInput').files[0]);
+
+            try {
+                const response = await fetch('/api/generate-from-image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (response.ok) {
+                    showResult(data.faq);
+                } else {
+                    showError(data.error || 'Failed to generate FAQ');
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Network error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

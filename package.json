@@ -1,0 +1,30 @@
+{
+  "name": "faq-generator",
+  "version": "1.0.0",
+  "description": "Simple webpage that receives a URL and creates an automatic FAQ with it or completes a given FAQ file (support for excel and images)",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js"
+  },
+  "keywords": ["faq", "generator", "copilot", "ai"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@github/copilot-sdk": "^0.1.23",
+    "express": "^4.21.2",
+    "cheerio": "^1.0.0",
+    "node-fetch": "^3.3.2",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

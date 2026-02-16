@@ -1,0 +1,100 @@
+import { CopilotClient } from '@github/copilot-sdk';
+import fetch from 'node-fetch';
+import * as cheerio from 'cheerio';
+import * as XLSX from 'xlsx';
+import fs from 'fs';
+
+let copilotClient: CopilotClient | null = null;
+
+async function getCopilotClient(): Promise<CopilotClient> {
+  if (!copilotClient) {
+    copilotClient = new CopilotClient();
+  }
+  return copilotClient;
+}
+
+async function generateWithCopilot(prompt: string): Promise<string> {
+  const client = await getCopilotClient();
+  const session = await client.createSession({ model: 'gpt-4' });
+  
+  const response = await session.sendAndWait({ prompt });
+  return response?.data?.content || '';
+}
+
+export async function createFAQFromWebpage(urlToProcess: string): Promise<string> {
+  const pageResponse = await fetch(urlToProcess);
+  const htmlContent = await pageResponse.text();
+  const parsedDoc = cheerio.load(htmlContent);
+  
+  parsedDoc('script, style, nav, header, footer').remove();
+  const extractedText = parsedDoc('body').text()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, 4000);
+  
+  const faqPrompt = `Based on the following webpage content, generate a comprehensive FAQ section with at least 5-10 question-answer pairs. 
+  
+Format the FAQ as:
+Q: [Question]
+A: [Answer]
+
+Webpage content:
+${extractedText}
+
+Generate a helpful FAQ that addresses common questions someone might have about this content.`;
+
+  return await generateWithCopilot(faqPrompt);
+}
+
+export async function createFAQFromSpreadsheet(filePath: string): Promise<string> {
+  const workbookData = XLSX.readFile(filePath);
+  const firstSheetName = workbookData.SheetNames[0];
+  const worksheetContent = workbookData.Sheets[firstSheetName];
+  const jsonData = XLSX.utils.sheet_to_json(worksheetContent, { header: 1 });
+  
+  const dataPreview = jsonData.slice(0, 50).map((row: any) => 
+    Array.isArray(row) ? row.join(' | ') : String(row)
+  ).join('\n');
+  
+  const faqPrompt = `Based on the following data from an Excel spreadsheet, either:
+1. If it already contains FAQ data (questions and answers), format and enhance it properly
+2. If it contains other data, generate relevant FAQs about the data
+
+Excel data:
+${dataPreview}
+
+Generate or enhance the FAQ in this format:
+Q: [Question]
+A: [Answer]`;
+
+  return await generateWithCopilot(faqPrompt);
+}
+
+export async function createFAQFromPicture(imagePath: string): Promise<string> {
+  const faqPrompt = `Analyze the image provided and generate a comprehensive FAQ based on what you see. 
+  
+If the image contains:
+- Text/documents: Create FAQs about the content
+- Diagrams/charts: Create FAQs explaining the information
+- Screenshots: Create FAQs about what's shown
+- Other visual content: Create relevant FAQs
+
+Format the FAQ as:
+Q: [Question]
+A: [Answer]
+
+Generate at least 5-10 question-answer pairs.`;
+
+  const client = await getCopilotClient();
+  const session = await client.createSession({ model: 'gpt-4o' });
+  
+  const response = await session.sendAndWait({
+    prompt: faqPrompt,
+    attachments: [{
+      type: 'file',
+      path: imagePath
+    }]
+  });
+  
+  return response?.data?.content || '';
+}
