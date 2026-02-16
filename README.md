@@ -150,6 +150,13 @@ The application can be configured using environment variables:
 - Supported Excel formats: .xlsx, .xls
 - Supported image formats: .jpg, .jpeg, .png, .gif, .bmp
 - Requires active GitHub Copilot subscription
+- **Note**: This is a demonstration application. For production use, consider adding:
+  - Rate limiting to prevent abuse
+  - Authentication and authorization
+  - Input validation and sanitization
+  - HTTPS/TLS encryption
+  - Database for storing generated FAQs
+  - Caching layer for improved performance
 
 ## References
 
