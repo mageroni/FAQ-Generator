@@ -51,7 +51,7 @@ gh extension install github/gh-copilot
 ### Step 3: Clone and setup the project
 
 ```bash
-git clone https://github.com/MG-Octodemo/FAQ-Generator.git
+git clone <your-repository-url>
 cd FAQ-Generator
 npm install
 ```

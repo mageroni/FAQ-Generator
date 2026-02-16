@@ -7,7 +7,7 @@ import { createFAQFromWebpage, createFAQFromSpreadsheet, createFAQFromPicture } 
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDir = path.dirname(currentFile);
-const webApp = express();
+const app = express();
 const serverPort = parseInt(process.env.PORT || '3000');
 
 const tempFilesDir = path.join(currentDir, '..', 'uploads');
@@ -18,15 +18,15 @@ const fileHandler = multer({
   limits: { fileSize: 10 * 1024 * 1024 }
 });
 
-webApp.use(express.json());
-webApp.use(express.urlencoded({ extended: true }));
-webApp.use(express.static(path.join(currentDir, '..', 'public')));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(currentDir, '..', 'public')));
 
-webApp.get('/', (_req, res) => {
+app.get('/', (_req, res) => {
   res.sendFile(path.join(currentDir, '..', 'public', 'index.html'));
 });
 
-webApp.post('/api/generate-from-url', async (req, res) => {
+app.post('/api/generate-from-url', async (req, res) => {
   const targetUrl = req.body.url;
   if (!targetUrl) {
     return res.status(400).json({ error: 'URL parameter missing' });
@@ -42,7 +42,7 @@ webApp.post('/api/generate-from-url', async (req, res) => {
   }
 });
 
-webApp.post('/api/generate-from-excel', fileHandler.single('file'), async (req, res) => {
+app.post('/api/generate-from-excel', fileHandler.single('file'), async (req, res) => {
   const uploadedFile = req.file;
   if (!uploadedFile) {
     return res.status(400).json({ error: 'No file uploaded' });
@@ -54,12 +54,18 @@ webApp.post('/api/generate-from-excel', fileHandler.single('file'), async (req, 
     res.json({ faq: generatedFAQ });
   } catch (error) {
     console.error('Excel processing error:', error);
-    if (uploadedFile) fs.unlinkSync(uploadedFile.path);
+    try {
+      if (uploadedFile && fs.existsSync(uploadedFile.path)) {
+        fs.unlinkSync(uploadedFile.path);
+      }
+    } catch (cleanupError) {
+      console.error('File cleanup error:', cleanupError);
+    }
     res.status(500).json({ error: 'Could not process Excel file' });
   }
 });
 
-webApp.post('/api/generate-from-image', fileHandler.single('file'), async (req, res) => {
+app.post('/api/generate-from-image', fileHandler.single('file'), async (req, res) => {
   const uploadedFile = req.file;
   if (!uploadedFile) {
     return res.status(400).json({ error: 'No image uploaded' });
@@ -71,11 +77,17 @@ webApp.post('/api/generate-from-image', fileHandler.single('file'), async (req, 
     res.json({ faq: generatedFAQ });
   } catch (error) {
     console.error('Image processing error:', error);
-    if (uploadedFile) fs.unlinkSync(uploadedFile.path);
+    try {
+      if (uploadedFile && fs.existsSync(uploadedFile.path)) {
+        fs.unlinkSync(uploadedFile.path);
+      }
+    } catch (cleanupError) {
+      console.error('File cleanup error:', cleanupError);
+    }
     res.status(500).json({ error: 'Could not process image' });
   }
 });
 
-webApp.listen(serverPort, () => {
+app.listen(serverPort, () => {
   console.log(`FAQ Generator available at http://localhost:${serverPort}`);
 });

@@ -5,10 +5,21 @@ import * as XLSX from 'xlsx';
 import fs from 'fs';
 
 let copilotClient: CopilotClient | null = null;
+let clientInitializing = false;
 
 async function getCopilotClient(): Promise<CopilotClient> {
+  // Wait if client is currently being initialized
+  while (clientInitializing) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  
   if (!copilotClient) {
-    copilotClient = new CopilotClient();
+    clientInitializing = true;
+    try {
+      copilotClient = new CopilotClient();
+    } finally {
+      clientInitializing = false;
+    }
   }
   return copilotClient;
 }
