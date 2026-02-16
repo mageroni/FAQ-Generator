@@ -117,8 +117,8 @@ The server will start on http://localhost:3000 (or the port specified in PORT en
 - **Language**: TypeScript
 - **AI**: GitHub Copilot SDK
 - **Web Scraping**: Cheerio
-- **Excel Processing**: xlsx (SheetJS)
-- **File Uploads**: Multer
+- **Excel Processing**: ExcelJS (secure alternative to xlsx)
+- **File Uploads**: Multer 2.x (secure version)
 - **Frontend**: Vanilla JavaScript with modern CSS
 
 ## Project Structure

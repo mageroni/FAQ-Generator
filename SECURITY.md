@@ -51,15 +51,16 @@ app.use('/api/', limiter);
 
 ### 3. Dependency Vulnerabilities
 
-**Known Issues**:
-- `xlsx` package has known Prototype Pollution and ReDoS vulnerabilities
-- `multer@1.4.5-lts.2` has known security issues (fixed in 2.x)
+**Status**: ✅ All critical vulnerabilities resolved  
+**Recent Updates**:
+- Upgraded `multer` from 1.4.5-lts.2 to 2.0.2 (fixes 4 DoS vulnerabilities)
+- Replaced `xlsx` with `exceljs` (eliminates Prototype Pollution and ReDoS vulnerabilities)
+- Verified with `npm audit`: **0 vulnerabilities found**
 
 **Recommendations**:
-- Consider alternative Excel parsing libraries
-- Upgrade to multer 2.x when it becomes stable
 - Regularly run `npm audit` and update dependencies
 - Use Dependabot or similar tools for automated security updates
+- Review dependency changelogs before updating
 
 ### 4. Error Handling
 

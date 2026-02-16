@@ -1,7 +1,7 @@
 import { CopilotClient } from '@github/copilot-sdk';
 import fetch from 'node-fetch';
 import * as cheerio from 'cheerio';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import fs from 'fs';
 
 let copilotClient: CopilotClient | null = null;
@@ -58,14 +58,31 @@ Generate a helpful FAQ that addresses common questions someone might have about 
 }
 
 export async function createFAQFromSpreadsheet(filePath: string): Promise<string> {
-  const workbookData = XLSX.readFile(filePath);
-  const firstSheetName = workbookData.SheetNames[0];
-  const worksheetContent = workbookData.Sheets[firstSheetName];
-  const jsonData = XLSX.utils.sheet_to_json(worksheetContent, { header: 1 });
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(filePath);
   
-  const dataPreview = jsonData.slice(0, 50).map((row: any) => 
-    Array.isArray(row) ? row.join(' | ') : String(row)
-  ).join('\n');
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet) {
+    throw new Error('No worksheet found in Excel file');
+  }
+  
+  const rows: string[] = [];
+  let rowCount = 0;
+  
+  worksheet.eachRow((row, rowNumber) => {
+    if (rowCount >= 50) return;
+    const rowValues = row.values as any[];
+    const rowText = rowValues
+      .filter(val => val !== null && val !== undefined)
+      .map(val => String(val))
+      .join(' | ');
+    if (rowText.trim()) {
+      rows.push(rowText);
+      rowCount++;
+    }
+  });
+  
+  const dataPreview = rows.join('\n');
   
   const faqPrompt = `Based on the following data from an Excel spreadsheet, either:
 1. If it already contains FAQ data (questions and answers), format and enhance it properly
