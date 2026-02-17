@@ -158,11 +158,14 @@ The application can be configured using environment variables:
   - Database for storing generated FAQs
   - Caching layer for improved performance
 
-## References
+## Other interesting projects using Copilot SDK
 
-- [GitHub Copilot SDK](https://github.com/github/copilot-sdk)
-- [Flight School Example](https://github.com/chrisreddington/flight-school)
-- [GitHub Copilot Browser Example](https://github.com/patniko/github-copilot-browser)
+- https://github.com/jamesmontemagno/hello-copilot-sdk-dotnet
+- https://github.com/jamesmontemagno/podcast-metadata-generator
+- https://github.com/chrisreddington/flight-school
+- https://github.com/patniko/github-copilot-browser
+- https://github.com/patniko/copilot-tasks
+- Many more, go start yours https://github.com/github/copilot-sdk
 
 ## License
 
