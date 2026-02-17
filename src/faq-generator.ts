@@ -27,8 +27,8 @@ async function getCopilotClient(): Promise<CopilotClient> {
 async function generateWithCopilot(prompt: string): Promise<string> {
   const client = await getCopilotClient();
   const session = await client.createSession({ model: 'gpt-4' });
-  
-  const response = await session.sendAndWait({ prompt });
+
+  const response = await session.sendAndWait({ prompt }, 120000);
   return response?.data?.content || '';
 }
 
@@ -52,7 +52,7 @@ A: [Answer]
 Webpage content:
 ${extractedText}
 
-Generate a helpful FAQ that addresses common questions someone might have about this content.`;
+Generate a helpful FAQ that addresses common questions someone might have about this content. Provide answer in Spanish!`;
 
   return await generateWithCopilot(faqPrompt);
 }
@@ -93,7 +93,9 @@ ${dataPreview}
 
 Generate or enhance the FAQ in this format:
 Q: [Question]
-A: [Answer]`;
+A: [Answer] 
+
+Provide answer in Spanish!`;
 
   return await generateWithCopilot(faqPrompt);
 }
@@ -111,18 +113,18 @@ Format the FAQ as:
 Q: [Question]
 A: [Answer]
 
-Generate at least 5-10 question-answer pairs.`;
+Generate at least 5-10 question-answer pairs. Provide answer in Spanish!`;
 
   const client = await getCopilotClient();
   const session = await client.createSession({ model: 'gpt-4o' });
-  
+
   const response = await session.sendAndWait({
     prompt: faqPrompt,
     attachments: [{
       type: 'file',
       path: imagePath
     }]
-  });
+  }, 120000);
   
   return response?.data?.content || '';
 }

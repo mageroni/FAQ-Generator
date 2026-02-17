@@ -7,7 +7,7 @@ This document provides examples of how to use the FAQ Generator application.
 Before using the FAQ Generator, ensure you have:
 
 1. GitHub CLI installed and authenticated (`gh auth login`)
-2. GitHub Copilot CLI extension installed (`gh extension install github/gh-copilot`)
+2. GitHub Copilot CLI extension installed (`npm install -g @github/copilot`)
 3. Active GitHub Copilot subscription
 
 ## Starting the Server
