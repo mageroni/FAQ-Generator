@@ -17,7 +17,7 @@
     "express": "^4.21.2",
     "cheerio": "^1.0.0",
     "node-fetch": "^3.3.2",
-    "multer": "^2.0.2",
+    "multer": "^2.1.1",
     "exceljs": "^4.4.0"
   },
   "devDependencies": {
