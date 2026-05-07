@@ -4,6 +4,21 @@ import * as cheerio from 'cheerio';
 import ExcelJS from 'exceljs';
 import fs from 'fs';
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  es: 'Spanish',
+  en: 'English',
+  fr: 'French',
+  de: 'German',
+  pt: 'Portuguese',
+  it: 'Italian',
+  ja: 'Japanese',
+  zh: 'Chinese',
+};
+
+function getLanguageName(code: string): string {
+  return LANGUAGE_NAMES[code] ?? 'English';
+}
+
 let copilotClient: CopilotClient | null = null;
 let clientInitializing = false;
 
@@ -32,7 +47,7 @@ async function generateWithCopilot(prompt: string): Promise<string> {
   return response?.data?.content || '';
 }
 
-export async function createFAQFromWebpage(urlToProcess: string): Promise<string> {
+export async function createFAQFromWebpage(urlToProcess: string, language = 'en'): Promise<string> {
   const pageResponse = await fetch(urlToProcess);
   const htmlContent = await pageResponse.text();
   const parsedDoc = cheerio.load(htmlContent);
@@ -52,12 +67,12 @@ A: [Answer]
 Webpage content:
 ${extractedText}
 
-Generate a helpful FAQ that addresses common questions someone might have about this content. Provide answer in Spanish!`;
+Generate a helpful FAQ that addresses common questions someone might have about this content. Provide the answer in ${getLanguageName(language)}!`;
 
   return await generateWithCopilot(faqPrompt);
 }
 
-export async function createFAQFromSpreadsheet(filePath: string): Promise<string> {
+export async function createFAQFromSpreadsheet(filePath: string, language = 'en'): Promise<string> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(filePath);
   
@@ -95,12 +110,12 @@ Generate or enhance the FAQ in this format:
 Q: [Question]
 A: [Answer] 
 
-Provide answer in Spanish!`;
+Provide the answer in ${getLanguageName(language)}!`;
 
   return await generateWithCopilot(faqPrompt);
 }
 
-export async function createFAQFromPicture(imagePath: string): Promise<string> {
+export async function createFAQFromPicture(imagePath: string, language = 'en'): Promise<string> {
   const faqPrompt = `Analyze the image provided and generate a comprehensive FAQ based on what you see. 
   
 If the image contains:
@@ -113,7 +128,7 @@ Format the FAQ as:
 Q: [Question]
 A: [Answer]
 
-Generate at least 5-10 question-answer pairs. Provide answer in Spanish!`;
+Generate at least 5-10 question-answer pairs. Provide the answer in ${getLanguageName(language)}!`;
 
   const client = await getCopilotClient();
   const session = await client.createSession({ model: 'gpt-4o' });

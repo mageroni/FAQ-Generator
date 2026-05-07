@@ -9,6 +9,7 @@ const currentFile = fileURLToPath(import.meta.url);
 const currentDir = path.dirname(currentFile);
 const app = express();
 const serverPort = parseInt(process.env.PORT || '3000');
+const SUPPORTED_LANGUAGES = new Set(['en', 'es', 'fr', 'de', 'pt', 'it', 'ja', 'zh']);
 
 const tempFilesDir = path.join(currentDir, '..', 'uploads');
 fs.mkdirSync(tempFilesDir, { recursive: true });
@@ -28,13 +29,14 @@ app.get('/', (_req, res) => {
 
 app.post('/api/generate-from-url', async (req, res) => {
   const targetUrl = req.body.url;
+  const language = SUPPORTED_LANGUAGES.has(req.body.language) ? req.body.language : 'en';
   if (!targetUrl) {
     return res.status(400).json({ error: 'URL parameter missing' });
   }
   
   try {
     const parsedUrl = new URL(targetUrl);
-    const generatedFAQ = await createFAQFromWebpage(parsedUrl.href);
+    const generatedFAQ = await createFAQFromWebpage(parsedUrl.href, language);
     res.json({ faq: generatedFAQ });
   } catch (error) {
     console.error('URL processing error:', error);
@@ -47,9 +49,9 @@ app.post('/api/generate-from-excel', fileHandler.single('file'), async (req, res
   if (!uploadedFile) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
-  
+  const language = SUPPORTED_LANGUAGES.has(req.body.language) ? req.body.language : 'en';
   try {
-    const generatedFAQ = await createFAQFromSpreadsheet(uploadedFile.path);
+    const generatedFAQ = await createFAQFromSpreadsheet(uploadedFile.path, language);
     fs.unlinkSync(uploadedFile.path);
     res.json({ faq: generatedFAQ });
   } catch (error) {
@@ -70,9 +72,9 @@ app.post('/api/generate-from-image', fileHandler.single('file'), async (req, res
   if (!uploadedFile) {
     return res.status(400).json({ error: 'No image uploaded' });
   }
-  
+  const language = SUPPORTED_LANGUAGES.has(req.body.language) ? req.body.language : 'en';
   try {
-    const generatedFAQ = await createFAQFromPicture(uploadedFile.path);
+    const generatedFAQ = await createFAQFromPicture(uploadedFile.path, language);
     fs.unlinkSync(uploadedFile.path);
     res.json({ faq: generatedFAQ });
   } catch (error) {
