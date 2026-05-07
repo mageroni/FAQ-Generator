@@ -32,7 +32,7 @@ async function generateWithCopilot(prompt: string): Promise<string> {
   return response?.data?.content || '';
 }
 
-export async function createFAQFromWebpage(urlToProcess: string): Promise<string> {
+export async function createFAQFromWebpage(urlToProcess: string, language: string = 'Spanish'): Promise<string> {
   const pageResponse = await fetch(urlToProcess);
   const htmlContent = await pageResponse.text();
   const parsedDoc = cheerio.load(htmlContent);
@@ -52,12 +52,12 @@ A: [Answer]
 Webpage content:
 ${extractedText}
 
-Generate a helpful FAQ that addresses common questions someone might have about this content. Provide answer in Spanish!`;
+Generate a helpful FAQ that addresses common questions someone might have about this content. Provide answer in ${language}!`;
 
   return await generateWithCopilot(faqPrompt);
 }
 
-export async function createFAQFromSpreadsheet(filePath: string): Promise<string> {
+export async function createFAQFromSpreadsheet(filePath: string, language: string = 'Spanish'): Promise<string> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(filePath);
   
@@ -95,12 +95,12 @@ Generate or enhance the FAQ in this format:
 Q: [Question]
 A: [Answer] 
 
-Provide answer in Spanish!`;
+Provide answer in ${language}!`;
 
   return await generateWithCopilot(faqPrompt);
 }
 
-export async function createFAQFromPicture(imagePath: string): Promise<string> {
+export async function createFAQFromPicture(imagePath: string, language: string = 'Spanish'): Promise<string> {
   const faqPrompt = `Analyze the image provided and generate a comprehensive FAQ based on what you see. 
   
 If the image contains:
@@ -113,7 +113,7 @@ Format the FAQ as:
 Q: [Question]
 A: [Answer]
 
-Generate at least 5-10 question-answer pairs. Provide answer in Spanish!`;
+Generate at least 5-10 question-answer pairs. Provide answer in ${language}!`;
 
   const client = await getCopilotClient();
   const session = await client.createSession({ model: 'gpt-4o' });

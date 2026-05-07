@@ -34,7 +34,8 @@ app.post('/api/generate-from-url', async (req, res) => {
   
   try {
     const parsedUrl = new URL(targetUrl);
-    const generatedFAQ = await createFAQFromWebpage(parsedUrl.href);
+    const language = req.body.language || 'Spanish';
+    const generatedFAQ = await createFAQFromWebpage(parsedUrl.href, language);
     res.json({ faq: generatedFAQ });
   } catch (error) {
     console.error('URL processing error:', error);
@@ -49,7 +50,8 @@ app.post('/api/generate-from-excel', fileHandler.single('file'), async (req, res
   }
   
   try {
-    const generatedFAQ = await createFAQFromSpreadsheet(uploadedFile.path);
+    const language = req.body.language || 'Spanish';
+    const generatedFAQ = await createFAQFromSpreadsheet(uploadedFile.path, language);
     fs.unlinkSync(uploadedFile.path);
     res.json({ faq: generatedFAQ });
   } catch (error) {
@@ -72,7 +74,8 @@ app.post('/api/generate-from-image', fileHandler.single('file'), async (req, res
   }
   
   try {
-    const generatedFAQ = await createFAQFromPicture(uploadedFile.path);
+    const language = req.body.language || 'Spanish';
+    const generatedFAQ = await createFAQFromPicture(uploadedFile.path, language);
     fs.unlinkSync(uploadedFile.path);
     res.json({ faq: generatedFAQ });
   } catch (error) {
