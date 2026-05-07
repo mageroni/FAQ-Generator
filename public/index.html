@@ -111,6 +111,22 @@
             border-color: #667eea;
         }
 
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
         .file-input-wrapper {
             position: relative;
             display: inline-block;
@@ -243,6 +259,23 @@
                 <button class="tab" data-tab="image">From Image</button>
             </div>
 
+            <div class="form-group">
+                <label for="languageSelect">Output Language</label>
+                <select id="languageSelect">
+                    <option value="Spanish">Español</option>
+                    <option value="English">English</option>
+                    <option value="French">Français</option>
+                    <option value="German">Deutsch</option>
+                    <option value="Portuguese">Português</option>
+                    <option value="Italian">Italiano</option>
+                    <option value="Chinese">中文</option>
+                    <option value="Japanese">日本語</option>
+                    <option value="Korean">한국어</option>
+                    <option value="Russian">Русский</option>
+                    <option value="Arabic">العربية</option>
+                </select>
+            </div>
+
             <div class="tab-content active" id="url-content">
                 <div class="info-box">
                     Enter any webpage URL to automatically generate a comprehensive FAQ based on its content.
@@ -306,6 +339,7 @@
         const result = document.getElementById('result');
         const faqOutput = document.getElementById('faqOutput');
         const errorDiv = document.getElementById('error');
+        const languageSelect = document.getElementById('languageSelect');
 
         tabs.forEach(tab => {
             tab.addEventListener('click', () => {
@@ -349,7 +383,7 @@
                 const response = await fetch('/api/generate-from-url', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: document.getElementById('urlInput').value })
+                    body: JSON.stringify({ url: document.getElementById('urlInput').value, language: languageSelect.value })
                 });
 
                 const data = await response.json();
@@ -372,6 +406,7 @@
 
             const formData = new FormData();
             formData.append('file', document.getElementById('excelInput').files[0]);
+            formData.append('language', languageSelect.value);
 
             try {
                 const response = await fetch('/api/generate-from-excel', {
@@ -399,6 +434,7 @@
 
             const formData = new FormData();
             formData.append('file', document.getElementById('imageInput').files[0]);
+            formData.append('language', languageSelect.value);
 
             try {
                 const response = await fetch('/api/generate-from-image', {
