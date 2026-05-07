@@ -227,6 +227,39 @@
             margin-bottom: 20px;
             font-size: 14px;
         }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .language-selector label {
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            margin-bottom: 0;
+        }
+
+        #languageSelect {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        #languageSelect:focus {
+            outline: none;
+            border-color: #667eea;
+        }
     </style>
 </head>
 <body>
@@ -237,6 +270,19 @@
         </header>
 
         <div class="card">
+            <div class="language-selector">
+                <label for="languageSelect">🌐 FAQ Language:</label>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="pt">Português</option>
+                    <option value="it">Italiano</option>
+                    <option value="ja">日本語</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
             <div class="tabs">
                 <button class="tab active" data-tab="url">From URL</button>
                 <button class="tab" data-tab="excel">From Excel</button>
@@ -306,6 +352,7 @@
         const result = document.getElementById('result');
         const faqOutput = document.getElementById('faqOutput');
         const errorDiv = document.getElementById('error');
+        const languageSelect = document.getElementById('languageSelect');
 
         tabs.forEach(tab => {
             tab.addEventListener('click', () => {
@@ -349,7 +396,7 @@
                 const response = await fetch('/api/generate-from-url', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: document.getElementById('urlInput').value })
+                    body: JSON.stringify({ url: document.getElementById('urlInput').value, language: languageSelect.value })
                 });
 
                 const data = await response.json();
@@ -372,6 +419,7 @@
 
             const formData = new FormData();
             formData.append('file', document.getElementById('excelInput').files[0]);
+            formData.append('language', languageSelect.value);
 
             try {
                 const response = await fetch('/api/generate-from-excel', {
@@ -399,6 +447,7 @@
 
             const formData = new FormData();
             formData.append('file', document.getElementById('imageInput').files[0]);
+            formData.append('language', languageSelect.value);
 
             try {
                 const response = await fetch('/api/generate-from-image', {
